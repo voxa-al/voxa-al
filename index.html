@@ -60,6 +60,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .liens a:not(.btn){text-decoration:none;color:var(--brume);font-size:15px;font-weight:500}
 .liens a:not(.btn):hover{color:var(--creme)}
 .liens .btn{min-height:44px;padding:0 20px;font-size:15px}
+.raccourcis{display:none}
 .progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--lumiere);transform-origin:0 50%;transform:scaleX(0)}
 
 /* HÉRO */
@@ -248,6 +249,7 @@ footer{border-top:1px solid var(--trait);padding:34px 0 40px;color:var(--brume);
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px}
 footer b{color:var(--creme);font-weight:600}
 .sticky{display:none}
+.choix{display:none}
 
 @media (max-width:1100px){
   .demos-liste{gap:10px}
@@ -255,8 +257,21 @@ footer b{color:var(--creme);font-weight:600}
   .c4{display:none}
 }
 @media (max-width:900px){
-  :root{--nav:64px}
+  :root{--nav:108px}
+  nav .wrap{min-height:64px}
   .liens a:not(.btn){display:none}
+  .raccourcis{display:flex;gap:8px;overflow-x:auto;padding:0 clamp(20px,5vw,72px) 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .raccourcis::-webkit-scrollbar{display:none}
+  .raccourcis a{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--trait);background:rgba(255,255,255,.06);font-size:14px;font-weight:500;text-decoration:none;color:var(--creme)}
+  .story{height:340vh}
+  .choix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:30px}
+  .choix button{display:grid;gap:2px;padding:10px 6px;border-radius:16px;border:1px solid var(--trait);background:rgba(255,255,255,.04);color:var(--brume);font:500 14px/1.2 var(--sans);cursor:pointer}
+  .choix button b{font:600 22px/1.1 var(--serif);color:var(--creme)}
+  .choix button.on{border-color:transparent;background:linear-gradient(165deg,#262c63,#181d49) padding-box,var(--lumiere) border-box;border:1.5px solid transparent;color:var(--creme)}
+  .choix button.on b{color:var(--bougie)}
+  .plans{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px calc(-1 * clamp(20px,5vw,72px)) 0;padding:22px clamp(20px,5vw,72px) 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .plans::-webkit-scrollbar{display:none}
+  .plan{flex:0 0 min(88%,420px);scroll-snap-align:center;padding:26px 22px}
   .court{display:none}
   .hero{--sol:0px;--gx:50%;--gy:15%;min-height:0}
   .hero-main{grid-template-columns:minmax(0,1fr);gap:0}
@@ -330,6 +345,9 @@ footer b{color:var(--creme);font-weight:600}
       <a href="#faq">Questions</a>
       <a class="btn chaud" href="#contact">Essai gratuit</a>
     </div>
+  </div>
+  <div class="raccourcis" aria-label="Aller à">
+    <a href="#demos">Démos</a><a href="#tarifs">Tarifs</a><a href="#soiree">La soirée</a><a href="#perte">Combien vous perdez</a><a href="#faq">Questions</a><a href="#contact">Contact</a>
   </div>
   <div class="progress" id="progress"></div>
 </nav>
@@ -460,7 +478,8 @@ footer b{color:var(--creme);font-weight:600}
       <h2>Trois formules. Offre de lancement pour les 5 premiers restaurants.</h2>
       <div class="count">Fin de l'offre dans <b id="days">quelques</b> jours</div>
     </div>
-    <div class="plans">
+    <div class="choix" id="choix" aria-hidden="true"><button type="button" data-i="0">Essentiel<b>89 €</b></button><button type="button" data-i="1" class="on">Pro<b>139 €</b></button><button type="button" data-i="2">Premium<b>199 €</b></button></div>
+    <div class="plans" id="plans">
       <div class="plan">
         <h3>Essentiel</h3>
         <p class="tag">Pour ne plus rater aucun appel</p>
@@ -732,6 +751,18 @@ footer b{color:var(--creme);font-weight:600}
 
   /* ---------- bouton de formule : pré-remplit le formulaire ---------- */
   document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => { $('besoin').value = a.dataset.plan; }));
+
+  /* ---------- tarifs sur téléphone : choix rapide ---------- */
+  const plans = $('plans'), choix = $('choix');
+  const cartes = [...plans.querySelectorAll('.plan')], boutons = [...choix.querySelectorAll('button')];
+  const vers = (i, smooth) => plans.scrollTo({ left: cartes[i].offsetLeft - (plans.clientWidth - cartes[i].offsetWidth) / 2, behavior: smooth && !still ? 'smooth' : 'auto' });
+  boutons.forEach(b => b.addEventListener('click', () => vers(+b.dataset.i, true)));
+  plans.addEventListener('scroll', () => {
+    const mid = plans.scrollLeft + plans.clientWidth / 2;
+    let best = 0; cartes.forEach((c, i) => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cartes[best].offsetLeft + cartes[best].offsetWidth / 2 - mid)) best = i; });
+    boutons.forEach((b, i) => b.classList.toggle('on', i === best));
+  }, { passive: true });
+  if (plans.scrollWidth > plans.clientWidth + 4) vers(1, false);
 
   /* ---------- formulaire ---------- */
   const f = $('f'), done = $('done');
